@@ -1,0 +1,37 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Online payments</h2>
+<p><a href="/admin/fees">&larr; Fees</a> | <a href="/admin/dues">Dues report</a></p>
+<p class="muted">Payments that students and parents made through the website. Each one is also an ordinary payment on the bill, so the dues report and receipts already include it.</p>
+
+<form method="get" action="/admin/online-payments" class="audit-filter card wide">
+  <div class="audit-grid">
+    <div><label for="o-from">From</label><input type="date" id="o-from" name="from" value="{{$d.From}}"></div>
+    <div><label for="o-to">To</label><input type="date" id="o-to" name="to" value="{{$d.To}}"></div>
+    <div><label for="o-method">Method</label>
+      <select id="o-method" name="method"><option value="">All methods</option>{{range $d.Methods}}<option value="{{.Value}}" {{if eq $d.Method .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+  </div>
+  <button type="submit">Filter</button>
+  <a href="/admin/online-payments" class="button secondary">Clear</a>
+  <a href="/admin/online-payments/export.csv{{if $d.Query}}?{{$d.QueryURL}}{{end}}" class="button secondary">Export to CSV</a>
+</form>
+
+{{if $d.Rows}}
+<p><strong>{{len $d.Rows}}</strong> payment{{if ne (len $d.Rows) 1}}s{{end}}, <strong>{{$d.Total}}</strong> received online.</p>
+<table data-plain>
+  <tr><th>When</th><th>Student</th><th>Bill</th><th>Amount</th><th>Method</th><th>Reference</th><th>Paid by</th></tr>
+  {{range $d.Rows}}
+  <tr{{if ne .Status "paid"}} class="refused"{{end}}>
+    <td>{{.When}}</td><td>{{.Student}}<div class="muted small">{{.Class}}</div></td><td>{{.Fee}}</td><td>{{.Amount}}{{if ne .Status "paid"}} <span class="pill pill-warn">{{.Status}}</span>{{end}}</td>
+    <td>{{.MethodLabel}}</td><td><code>{{.Reference}}</code>{{if eq .Provider "demo"}}<div class="muted small">demo gateway</div>{{end}}</td><td>{{.PaidBy}}</td>
+  </tr>
+  {{end}}
+</table>
+{{else}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">💳</div>
+  <h3>No online payments {{if $d.Query}}match your filter{{else}}yet{{end}}</h3>
+  <p class="muted">Students and parents see a <strong>Pay online</strong> button next to every unpaid bill.</p>
+</div>
+{{end}}
+{{end}}

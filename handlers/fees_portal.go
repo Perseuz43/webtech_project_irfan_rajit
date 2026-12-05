@@ -20,6 +20,8 @@ type FeesPageData struct {
     Total       models.Money
     Paid        models.Money
     Due         models.Money
+    Notice      string
+    CanPay      bool // a "Pay online" button is shown next to unpaid bills
 }
 
 // feesPage lists one student's bills and payments (used for a student and for a parent's child).
@@ -39,12 +41,16 @@ func (a *App) feesPage(w http.ResponseWriter, r *http.Request, s *models.Student
         items = append(items, ChargeWithPayments{Charge: c, Payments: pays})
     }
     total, paid, due := models.SummarizeCharges(charges)
+    notice := ""
+    if r.URL.Query().Get("paid") == "1" {
+        notice = "Thank you! Your payment was received. The receipt is listed below."
+    }
 
     a.render(w, r, "fees_list", http.StatusOK, PageData{
         Title: "Fees",
         Data: FeesPageData{
             Heading: heading, ReceiptBase: receiptBase, Items: items,
-            Total: total, Paid: paid, Due: due,
+            Total: total, Paid: paid, Due: due, Notice: notice, CanPay: true,
         },
     })
 }

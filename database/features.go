@@ -43,6 +43,9 @@ var auditSchema string
 //go:embed schema_reminders.sql
 var remindersSchema string
 
+//go:embed schema_onlinepay.sql
+var onlinePaySchema string
+
 // MigrateFeatures creates the tables of the extra modules if they do not exist yet.
 func MigrateFeatures(db *sql.DB) error {
     steps := []string{
@@ -58,6 +61,7 @@ func MigrateFeatures(db *sql.DB) error {
         messagesSchema,
         auditSchema,
         remindersSchema,
+        onlinePaySchema,
     }
     for _, s := range steps {
         if _, err := db.Exec(s); err != nil {

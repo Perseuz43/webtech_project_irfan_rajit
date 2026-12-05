@@ -1,0 +1,38 @@
+{{define "content"}}
+{{$d := .Data}}
+{{$c := $d.Charge}}
+<h2>Pay online</h2>
+<p><a href="{{$d.Back}}">&larr; Back to fees</a></p>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+
+{{if $d.Demo}}
+<div class="demo-banner" role="note"><strong>Practice mode.</strong> This school website uses a demo payment gateway: nothing is charged, but the payment is recorded exactly like a real one, with a receipt.</div>
+{{end}}
+
+<table class="profile">
+  <tr><th>Student</th><td>{{$c.StudentName}}</td></tr>
+  <tr><th>Bill</th><td>{{$c.FeeName}}</td></tr>
+  <tr><th>Due date</th><td>{{$c.DueDate}}{{if $c.Overdue}} <span class="overdue-tag">Overdue</span>{{end}}</td></tr>
+  <tr><th>Amount</th><td>{{$c.Amount}}</td></tr>
+  <tr><th>Already paid</th><td>{{$c.Paid}}</td></tr>
+  <tr><th>Balance</th><td><strong>{{$c.Due}}</strong></td></tr>
+</table>
+
+{{if gt $c.Due 0}}
+<form method="post" action="/pay/{{$c.ID}}" class="card wide">
+  <label for="amount">Amount to pay (Tk)</label>
+  <input type="number" id="amount" name="amount" value="{{$d.Amount}}" min="1" max="{{printf "%d" $c.Due}}" step="1" required inputmode="numeric">
+  <p class="muted small">You can pay the whole balance or a part of it.</p>
+
+  <fieldset class="pay-methods">
+    <legend>How do you want to pay?</legend>
+    {{range $d.Methods}}
+    <label class="check-row"><input type="radio" name="method" value="{{.Value}}" {{if eq $d.Method .Value}}checked{{end}}> {{.Label}}</label>
+    {{end}}
+  </fieldset>
+  <button type="submit" data-loading="Processing payment...">Pay now</button>
+</form>
+{{else}}
+<p class="success" data-keep>This bill is paid in full. Thank you!</p>
+{{end}}
+{{end}}

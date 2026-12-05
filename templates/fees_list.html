@@ -2,6 +2,7 @@
 {{$d := .Data}}
 <h2>{{$d.Heading}}</h2>
 <p><a href="/dashboard">&larr; Dashboard</a></p>
+{{if $d.Notice}}<p class="success">{{$d.Notice}}</p>{{end}}
 
 <table class="profile">
   <tr><th>Total billed</th><td>{{$d.Total}}</td></tr>
@@ -19,6 +20,7 @@
       {{if $c.Overdue}}<span class="overdue-tag">Overdue</span>{{end}}
     </div>
     <p class="muted">Due date: {{$c.DueDate}} | Amount: {{$c.Amount}} | Paid: {{$c.Paid}} | Balance: {{$c.Due}}</p>
+    {{if and $d.CanPay (gt $c.Due 0)}}<p><a class="button" href="/pay/{{$c.ID}}">Pay online</a></p>{{end}}
     {{if .Payments}}
     <table>
       <tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th></th></tr>

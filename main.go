@@ -248,6 +248,8 @@ func main() {
     mux.Handle("GET /admin/payments/{pid}/receipt", admin(app.ReceiptAdmin))
     mux.Handle("GET /admin/dues", admin(app.DuesReport))
     mux.Handle("GET /admin/dues/export.csv", admin(app.DuesExport))
+    mux.Handle("GET /admin/online-payments", admin(app.OnlinePaymentsPage))
+    mux.Handle("GET /admin/online-payments/export.csv", admin(app.OnlinePaymentsExport))
     mux.Handle("GET /admin/reminders", admin(app.RemindersPage))
     mux.Handle("GET /admin/reminders/history", admin(app.RemindersHistory))
     mux.Handle("POST /admin/reminders/{id}/sent", admin(app.ReminderMarkSent))
@@ -279,6 +281,8 @@ func main() {
     // students: their own results and fees
     mux.Handle("GET /my-results", student(app.MyResults))
     mux.Handle("GET /my-results/{eid}", student(app.MyReportCard))
+    mux.Handle("GET /pay/{id}", login(app.PayPage))
+    mux.Handle("POST /pay/{id}", login(app.PaySubmit))
     mux.Handle("GET /my-fees", student(app.MyFees))
     mux.Handle("GET /my-fees/receipts/{pid}", student(app.MyReceipt))
 

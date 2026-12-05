@@ -207,3 +207,8 @@ table.reminders details { margin-top: 0.4rem; }
 table.reminders textarea { width: 100%; min-width: 260px; margin-top: 0.3rem; }
 button.secondary { background: transparent; color: var(--link); border: 1px solid var(--border); }
 button.secondary:hover { background: var(--surface-2); }
+
+/* ---------- online payment ---------- */
+.demo-banner { max-width: 640px; margin: 0.75rem 0 1rem; padding: 0.7rem 1rem; border-left: 4px solid #d97706; background: rgba(217, 119, 6, 0.12); border-radius: 4px; }
+fieldset.pay-methods { border: 1px solid var(--border); border-radius: var(--radius); margin: 1rem 0; padding: 0.5rem 1rem 0.75rem; }
+fieldset.pay-methods legend { padding: 0 0.4rem; font-weight: 600; }
