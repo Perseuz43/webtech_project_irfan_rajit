@@ -198,3 +198,5 @@ tr.unread td { font-weight: 600; }
 table.audit tr.refused td { color: var(--danger); }
 .audit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
 .pager { display: flex; gap: 0.75rem; margin: 1rem 0; }
+.plain-list { padding-left: 1.2rem; max-width: 640px; }
+.plain-list li { margin: 0.4rem 0; }

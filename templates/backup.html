@@ -1,0 +1,45 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Backup</h2>
+<p><a href="/dashboard">&larr; Dashboard</a></p>
+
+<p>The whole school lives in one database file (about <strong>{{$d.Size}}</strong> now). A backup is a copy of it that you keep somewhere safe, so a broken disk, a deleted file or a mistake never loses a year of records.</p>
+
+{{if $d.Notice}}<p class="success">{{$d.Notice}}</p>{{end}}
+<form method="post" action="/admin/backup/download" class="card wide">
+  <h3>Download a backup</h3>
+  <p class="muted small">You get a file called <code>school-backup-date-time.db</code>. It is a complete copy of the database as it is right now. The website keeps working while it is made.</p>
+  <button type="submit" data-loading="Preparing the backup...">Download backup</button>
+</form>
+
+<div class="card wide">
+  <h3>Automatic daily backups</h3>
+  {{if $d.Enabled}}
+  <p class="muted small">The program saves a copy every day in the folder <code>{{$d.Dir}}</code> and keeps the newest {{$d.Keep}}. This is a second chance, but it sits on the same computer, so also download a copy now and then.</p>
+  <form method="post" action="/admin/backup/now"><button type="submit" data-loading="Making a backup...">Back up now</button></form>
+  {{if $d.Files}}
+  <table data-plain>
+    <tr><th>Backup</th><th>Made</th><th>Size</th><th></th></tr>
+    {{range $d.Files}}<tr><td><code>{{.Name}}</code></td><td>{{.Modified}}</td><td>{{.Size}}</td><td><a href="/admin/backup/files/{{.Name}}">Download</a></td></tr>{{end}}
+  </table>
+  {{else}}<p class="muted">No backups yet.</p>{{end}}
+  {{else}}
+  <p class="muted">Automatic backups are switched off (<code>BACKUP_DIR=off</code>). Use the download button above.</p>
+  {{end}}
+</div>
+
+<div class="card wide">
+  <h3>Keep it safe</h3>
+  <ul class="plain-list">
+    <li>The file contains <strong>all</strong> student and parent records and the password hashes. Store it somewhere private, such as your own drive or a USB stick, and never share it.</li>
+    <li>Make a backup before big changes, such as importing students or deleting classes.</li>
+  </ul>
+  <h3>Restoring a backup</h3>
+  <ol class="plain-list">
+    <li>Stop the program (<code>Ctrl+C</code> in the terminal).</li>
+    <li>Rename the current <code>school.db</code> to something else, to keep it.</li>
+    <li>Copy your backup into the project folder and name it <code>school.db</code>.</li>
+    <li>Start the program again with <code>go run main.go</code>.</li>
+  </ol>
+</div>
+{{end}}

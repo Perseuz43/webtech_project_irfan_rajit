@@ -32,6 +32,8 @@ var auditRules = []auditRule{
     rule(`/admin/settings/logo`, "", "Uploaded a school logo"),
     rule(`/admin/settings/logo/delete`, "", "Removed the school logo"),
     rule(`/admin/demo`, "", "Loaded the demo school"),
+    rule(`/admin/backup/download`, "", "Downloaded a backup of the database"),
+    rule(`/admin/backup/now`, "", "Made a backup in the backups folder"),
 
     rule(`/admin/students`, "", "Added student {form:name}"),
     rule(`/admin/students/import`, "", "Imported students from a CSV file"),

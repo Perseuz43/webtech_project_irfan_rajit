@@ -18,6 +18,9 @@ type App struct {
     DB        *sql.DB
     Sessions  *scs.SessionManager
     Templates map[string]*template.Template
+
+    BackupDir  string // folder for automatic backups ("off" = disabled)
+    BackupKeep int    // how many backups to keep
 }
 
 type SessionUser struct {

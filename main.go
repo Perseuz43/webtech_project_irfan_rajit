@@ -149,6 +149,10 @@ func main() {
     mux.Handle("POST /admin/settings/logo/delete", admin(app.LogoRemove))
 
     mux.Handle("GET /admin/users", admin(app.UserList))
+    mux.Handle("GET /admin/backup", admin(app.BackupPage))
+    mux.Handle("POST /admin/backup/download", admin(app.BackupDownload))
+    mux.Handle("POST /admin/backup/now", admin(app.BackupNow))
+    mux.Handle("GET /admin/backup/files/{name}", admin(app.BackupFileDownload))
     mux.Handle("GET /admin/audit", admin(app.AuditPage))
     mux.Handle("GET /admin/audit/export.csv", admin(app.AuditExport))
     mux.Handle("GET /admin/users/{id}/password", admin(app.UserPasswordForm))
@@ -293,6 +297,9 @@ func main() {
     mux.HandleFunc("/", app.NotFound)
 
     // block cross-site form submissions (CSRF protection)
+    app.BackupDir, app.BackupKeep = cfg.BackupDir, cfg.BackupKeep
+    app.StartBackups()
+
     cop := http.NewCrossOriginProtection()
 
     log.Println("Server running on http://localhost:" + cfg.Port)
