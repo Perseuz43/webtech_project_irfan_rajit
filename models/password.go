@@ -9,6 +9,9 @@ type UserRow struct {
     Name     string
 
     MustChange bool // has to choose a new password at the next login
+
+    FailedLogins int  // wrong passwords in the last 15 minutes (filled in by the page)
+    Locked       bool // too many of them: the account is locked right now
 }
 
 func GetUserByID(db *sql.DB, id int) (*User, error) {

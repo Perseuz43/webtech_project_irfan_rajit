@@ -129,6 +129,7 @@ func main() {
     mux.Handle("GET /admin/users", admin(app.UserList))
     mux.Handle("GET /admin/users/{id}/password", admin(app.UserPasswordForm))
     mux.Handle("POST /admin/users/{id}/password", admin(app.UserPasswordSet))
+    mux.Handle("POST /admin/users/{id}/unlock", admin(app.UserUnlock))
 
     mux.Handle("GET /admin/classes", admin(app.ClassList))
     mux.Handle("POST /admin/classes", admin(app.ClassCreate))

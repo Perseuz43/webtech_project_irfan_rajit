@@ -8,6 +8,9 @@ import (
 )
 
 type DashboardData struct {
+    LastLogin  string // when the user signed in before this time ("" = first time)
+    FirstLogin bool
+
     Student  *models.Student
     Teacher  *models.Teacher
     Subjects []models.SubjectOption
@@ -34,6 +37,8 @@ func (a *App) Dashboard(w http.ResponseWriter, r *http.Request) {
     }
 
     var data DashboardData
+    data.LastLogin = models.FormatLoginTime(a.Sessions.GetString(r.Context(), "last_login_prev"))
+    data.FirstLogin = data.LastLogin == ""
     switch u.Role {
     case "student":
         s, err := models.GetStudentByUserID(a.DB, u.ID)

@@ -5,13 +5,17 @@
 {{if $d.Message}}<p class="success">{{$d.Message}}</p>{{end}}
 
 <table>
-  <tr><th>Username</th><th>Role</th><th>Name</th><th></th></tr>
+  <tr><th>Username</th><th>Role</th><th>Name</th><th>Wrong passwords (15 min)</th><th></th></tr>
   {{range $d.Users}}
   <tr>
     <td>{{.Username}}{{if .MustChange}} <span class="pill pill-warn" title="Has to choose a new password at the next login">must change password</span>{{end}}</td>
     <td>{{.Role}}</td>
     <td>{{if .Name}}{{.Name}}{{else}}-{{end}}</td>
-    <td><a href="/admin/users/{{.ID}}/password">Reset password</a></td>
+    <td>{{if .FailedLogins}}<strong>{{.FailedLogins}}</strong>{{else}}<span class="muted">0</span>{{end}}{{if .Locked}} <span class="pill pill-warn">locked</span>{{end}}</td>
+    <td class="actions">
+      <a href="/admin/users/{{.ID}}/password">Reset password</a>
+      {{if .FailedLogins}}<form method="post" action="/admin/users/{{.ID}}/unlock" class="inline"><button type="submit" data-loading="Unlocking...">{{if .Locked}}Unlock{{else}}Clear count{{end}}</button></form>{{end}}
+    </td>
   </tr>
   {{end}}
 </table>

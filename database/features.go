@@ -31,6 +31,9 @@ var yearsSchema string
 //go:embed schema_security.sql
 var securitySchema string
 
+//go:embed schema_logins.sql
+var loginsSchema string
+
 // MigrateFeatures creates the tables of the extra modules if they do not exist yet.
 func MigrateFeatures(db *sql.DB) error {
     steps := []string{
@@ -42,6 +45,7 @@ func MigrateFeatures(db *sql.DB) error {
         eventsSchema,
         yearsSchema,
         securitySchema,
+        loginsSchema,
     }
     for _, s := range steps {
         if _, err := db.Exec(s); err != nil {

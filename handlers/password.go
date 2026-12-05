@@ -5,6 +5,7 @@ import (
     "log"
     "net/http"
     "strconv"
+    "time"
 
     "golang.org/x/crypto/bcrypt"
 
@@ -103,7 +104,22 @@ func (a *App) UserList(w http.ResponseWriter, r *http.Request) {
         return
     }
 
+    failed, err := models.FailedLoginCounts(a.DB, time.Now())
+    if err != nil {
+        a.serverError(w, err)
+        return
+    }
+    for i := range users {
+        users[i].FailedLogins = failed[models.LoginKey(users[i].Username)]
+        users[i].Locked = users[i].FailedLogins >= models.MaxFailedLogins
+    }
+
     message := ""
+    if id, err := strconv.Atoi(r.URL.Query().Get("unlocked")); err == nil && id > 0 {
+        if target, err := models.GetUserByID(a.DB, id); err == nil {
+            message = "The account " + target.Username + " was unlocked."
+        }
+    }
     if id, err := strconv.Atoi(r.URL.Query().Get("reset")); err == nil && id > 0 {
         if target, err := models.GetUserByID(a.DB, id); err == nil {
             message = "The password for " + target.Username + " was reset."
@@ -177,4 +193,28 @@ func (a *App) UserPasswordSet(w http.ResponseWriter, r *http.Request) {
         return
     }
     http.Redirect(w, r, "/admin/users?reset="+strconv.Itoa(target.ID), http.StatusSeeOther)
+}
+
+// UserUnlock lets an administrator clear the wrong-password count of an account, which
+// ends a lock straight away.
+func (a *App) UserUnlock(w http.ResponseWriter, r *http.Request) {
+    id, ok := pathInt(r, "id")
+    if !ok {
+        http.NotFound(w, r)
+        return
+    }
+    target, err := models.GetUserByID(a.DB, id)
+    if errors.Is(err, models.ErrNotFound) {
+        http.NotFound(w, r)
+        return
+    }
+    if err != nil {
+        a.serverError(w, err)
+        return
+    }
+    if err := models.ClearFailedLogins(a.DB, target.Username); err != nil {
+        a.serverError(w, err)
+        return
+    }
+    http.Redirect(w, r, "/admin/users?unlocked="+strconv.Itoa(target.ID), http.StatusSeeOther)
 }

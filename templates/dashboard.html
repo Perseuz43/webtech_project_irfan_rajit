@@ -3,6 +3,7 @@
   <h2>Hello, {{.User.Username}}</h2>
   <span class="pill">{{.User.Role}}</span>
 </div>
+{{with .Data}}<p class="muted small login-note">{{if .FirstLogin}}Welcome! This is your first sign-in.{{else}}Last sign-in: {{.LastLogin}}{{end}}</p>{{end}}
 
 {{if eq .User.Role "admin"}}
   <p class="muted">What would you like to do today?</p>
