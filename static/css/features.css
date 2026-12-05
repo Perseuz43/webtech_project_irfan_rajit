@@ -165,3 +165,16 @@ table.calendar td.is-today { background: rgba(37, 99, 235, 0.10); outline: 2px s
 
 .year-note { margin: 0.5rem 0 1rem; padding: 0.5rem 0.8rem; border-left: 4px solid var(--btn); background: var(--surface); border-radius: 4px; font-size: 0.9rem; }
 @media print { .year-switch { display: none; } }
+
+/* ---------- password strength hint ---------- */
+.pw-meter { margin: 0.35rem 0 0.75rem; }
+.pw-bar { display: block; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-bottom: 0.25rem; }
+.pw-bar span { display: block; height: 100%; width: 0; background: #dc2626; transition: width 0.2s, background 0.2s; }
+.pw-meter[data-level="2"] .pw-bar span { background: #d97706; }
+.pw-meter[data-level="3"] .pw-bar span { background: #65a30d; }
+.pw-meter[data-level="4"] .pw-bar span { background: #16a34a; }
+
+/* ---------- account security ---------- */
+.pill.pill-warn { background: rgba(217, 119, 6, 0.22); }
+.check-row { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; margin: 0.5rem 0 0.75rem; }
+.check-row input[type="checkbox"] { width: auto; margin: 0; }

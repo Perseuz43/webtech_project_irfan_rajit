@@ -5,7 +5,6 @@ import (
     "log"
     "net/http"
     "strconv"
-    "strings"
 
     "golang.org/x/crypto/bcrypt"
 
@@ -17,6 +16,7 @@ type PasswordPageData struct {
     Changed  bool
     Username string // used on the admin reset page
     Role     string
+    Forced   bool   // the user has to choose a new password before anything else
 }
 
 type UsersPageData struct {
@@ -25,17 +25,10 @@ type UsersPageData struct {
 }
 
 func validateNewPassword(username, newPw, confirm string) string {
-    switch {
-    case len(newPw) < 8:
-        return "The new password must be at least 8 characters"
-    case len(newPw) > 72:
-        return "The new password is too long (max 72 characters)"
-    case newPw != confirm:
+    if newPw != confirm {
         return "The two new passwords do not match"
-    case strings.EqualFold(newPw, username):
-        return "The password cannot be the same as the username"
     }
-    return ""
+    return passwordProblem(username, newPw)
 }
 
 // ---------- change my own password ----------
@@ -44,7 +37,10 @@ func (a *App) renderPasswordForm(w http.ResponseWriter, r *http.Request, status 
     a.render(w, r, "password", status, PageData{
         Title: "Change password",
         Error: msg,
-        Data:  PasswordPageData{Action: "/account/password", Changed: changed},
+        Data: PasswordPageData{
+            Action: "/account/password", Changed: changed,
+            Forced: a.Sessions.GetBool(r.Context(), "must_change"),
+        },
     })
 }
 
@@ -81,9 +77,19 @@ func (a *App) PasswordChange(w http.ResponseWriter, r *http.Request) {
         a.serverError(w, err)
         return
     }
+    forced := a.Sessions.GetBool(r.Context(), "must_change")
+    if err := models.SetMustChange(a.DB, user.ID, false); err != nil {
+        a.serverError(w, err)
+        return
+    }
+    a.Sessions.Put(r.Context(), "must_change", false)
     // a fresh session ID after a security change
     if err := a.Sessions.RenewToken(r.Context()); err != nil {
         log.Println("session error:", err)
+    }
+    if forced {
+        http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
+        return
     }
     http.Redirect(w, r, "/account/password?changed=1", http.StatusSeeOther)
 }
@@ -163,6 +169,10 @@ func (a *App) UserPasswordSet(w http.ResponseWriter, r *http.Request) {
         return
     }
     if err := models.SetPassword(a.DB, target.ID, newPw); err != nil {
+        a.serverError(w, err)
+        return
+    }
+    if err := models.SetMustChange(a.DB, target.ID, r.PostFormValue("must_change") == "1"); err != nil {
         a.serverError(w, err)
         return
     }

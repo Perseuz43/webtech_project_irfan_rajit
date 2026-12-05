@@ -8,7 +8,7 @@
   <tr><th>Username</th><th>Role</th><th>Name</th><th></th></tr>
   {{range $d.Users}}
   <tr>
-    <td>{{.Username}}</td>
+    <td>{{.Username}}{{if .MustChange}} <span class="pill pill-warn" title="Has to choose a new password at the next login">must change password</span>{{end}}</td>
     <td>{{.Role}}</td>
     <td>{{if .Name}}{{.Name}}{{else}}-{{end}}</td>
     <td><a href="/admin/users/{{.ID}}/password">Reset password</a></td>

@@ -59,6 +59,13 @@ func (a *App) Login(w http.ResponseWriter, r *http.Request) {
     a.Sessions.Put(r.Context(), "user_id", user.ID)
     a.Sessions.Put(r.Context(), "username", user.Username)
     a.Sessions.Put(r.Context(), "role", user.Role)
+    must, err := models.MustChange(a.DB, user.ID)
+    if err != nil {
+        log.Println("login error:", err)
+        http.Error(w, "Internal server error", http.StatusInternalServerError)
+        return
+    }
+    a.Sessions.Put(r.Context(), "must_change", must)
 	a.Sessions.Put(r.Context(), "theme", a.loadTheme(r, user.ID))
 
     http.Redirect(w, r, "/dashboard", http.StatusSeeOther)

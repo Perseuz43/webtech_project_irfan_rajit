@@ -51,8 +51,20 @@ func main() {
     if err := database.MigrateFeatures(db); err != nil {
         log.Fatal("module tables migration failed: ", err)
     }
+    usersBefore, err := models.CountUsers(db)
+    if err != nil {
+        log.Fatal("counting users failed: ", err)
+    }
     if err := models.SeedAdmin(db, cfg.AdminPassword); err != nil {
         log.Fatal("creating default admin failed: ", err)
+    }
+    if usersBefore == 0 && cfg.AdminPasswordIsDefault {
+        // a brand-new database with the well-known default password: it must be changed at the first login
+        if admin, err := models.GetUserByUsername(db, "admin"); err == nil {
+            if err := models.SetMustChange(db, admin.ID, true); err != nil {
+                log.Fatal("marking the default admin failed: ", err)
+            }
+        }
     }
     if err := models.SeedGrading(db); err != nil {
         log.Fatal("creating grading systems failed: ", err)

@@ -3,6 +3,7 @@
 import (
     "net/http"
     "slices"
+    "strings"
 
     "github.com/alexedwards/scs/v2"
 )
@@ -13,6 +14,11 @@ func RequireLogin(sm *scs.SessionManager) func(http.Handler) http.Handler {
         return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
             if sm.GetInt(r.Context(), "user_id") == 0 {
                 http.Redirect(w, r, "/login", http.StatusSeeOther)
+                return
+            }
+            // an account that must choose a new password can do nothing else until it has
+            if sm.GetBool(r.Context(), "must_change") && !allowedWhileChangingPassword(r.URL.Path) {
+                http.Redirect(w, r, "/account/password", http.StatusSeeOther)
                 return
             }
             next.ServeHTTP(w, r)
@@ -32,4 +38,10 @@ func RequireRole(sm *scs.SessionManager, roles ...string) func(http.Handler) htt
             next.ServeHTTP(w, r)
         }))
     }
+}
+
+// allowedWhileChangingPassword lists the pages an account may open while it still has to
+// change its password: the change form itself, logging out, and the files the form needs.
+func allowedWhileChangingPassword(path string) bool {
+    return path == "/account/password" || path == "/logout" || strings.HasPrefix(path, "/static/")
 }

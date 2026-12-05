@@ -7,6 +7,8 @@ type UserRow struct {
     Username string
     Role     string
     Name     string
+
+    MustChange bool // has to choose a new password at the next login
 }
 
 func GetUserByID(db *sql.DB, id int) (*User, error) {
@@ -41,8 +43,10 @@ func SetPassword(db *sql.DB, userID int, password string) error {
 
 // ListUsers lists every account with the name from its student, teacher or parent profile.
 func ListUsers(db *sql.DB) ([]UserRow, error) {
-    rows, err := db.Query(`SELECT u.id, u.username, u.role, COALESCE(s.name, t.name, p.name, '')
+    rows, err := db.Query(`SELECT u.id, u.username, u.role, COALESCE(s.name, t.name, p.name, ''),
+            COALESCE(sec.must_change, 0)
         FROM users u
+        LEFT JOIN user_security sec ON sec.user_id = u.id
         LEFT JOIN students s ON s.user_id = u.id
         LEFT JOIN teachers t ON t.user_id = u.id
         LEFT JOIN parents p ON p.user_id = u.id
@@ -56,9 +60,11 @@ func ListUsers(db *sql.DB) ([]UserRow, error) {
     var list []UserRow
     for rows.Next() {
         var u UserRow
-        if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.Name); err != nil {
+        var must int
+        if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.Name, &must); err != nil {
             return nil, err
         }
+        u.MustChange = must == 1
         list = append(list, u)
     }
     return list, rows.Err()

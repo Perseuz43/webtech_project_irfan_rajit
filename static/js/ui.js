@@ -293,11 +293,62 @@
     });
   }
 
+  /* ---------- password strength hint ---------- */
+
+  function scorePassword(pw) {
+    var rules = {
+      length: pw.length >= 8,
+      letter: /[A-Za-z\u0980-\u09FF]/.test(pw),
+      number: /[0-9]/.test(pw)
+    };
+    var score = 0;
+    if (rules.length) score++;
+    if (rules.letter && rules.number) score++;
+    if (pw.length >= 12) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return { rules: rules, score: Math.min(score, 4) };
+  }
+
+  function setupPasswordStrength() {
+    var fields = document.querySelectorAll(
+      'input[type="password"][name="new_password"], form:not([action="/login"]) input[type="password"][name="password"]');
+    Array.prototype.forEach.call(fields, function (input) {
+      var meter = document.createElement("div");
+      meter.className = "pw-meter";
+      meter.setAttribute("aria-live", "polite");
+      meter.innerHTML = '<span class="pw-bar"><span></span></span><small class="muted"></small>';
+      var holder = input.parentNode.classList.contains("pw-wrap") ? input.parentNode : input;
+      holder.parentNode.insertBefore(meter, holder.nextSibling);
+
+      var bar = meter.querySelector(".pw-bar span");
+      var text = meter.querySelector("small");
+      var labels = ["Too weak", "Weak", "Okay", "Good", "Strong"];
+
+      function update() {
+        var pw = input.value;
+        if (!pw) { meter.hidden = true; return; }
+        meter.hidden = false;
+        var r = scorePassword(pw);
+        bar.style.width = (r.score * 25) + "%";
+        meter.setAttribute("data-level", r.score);
+        var missing = [];
+        if (!r.rules.length) missing.push("8 or more characters");
+        if (!r.rules.letter) missing.push("a letter");
+        if (!r.rules.number) missing.push("a number");
+        text.textContent = missing.length ? "Needs " + missing.join(", ") : labels[r.score];
+      }
+      meter.hidden = true;
+      input.addEventListener("input", update);
+    });
+  }
+
   /* ---------- go ---------- */
 
   setupNav();
   setupTables();
   setupFade();
   setupPasswordToggles();
+  setupPasswordStrength();
   setupSubmitFeedback();
 })();

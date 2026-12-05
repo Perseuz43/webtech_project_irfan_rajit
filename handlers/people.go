@@ -19,13 +19,7 @@ func validateCredentials(username, password string) string {
     if !usernameRe.MatchString(username) {
         return "Username must be 3-30 characters: letters, numbers, dot, dash or underscore"
     }
-    if len(password) < 6 {
-        return "Password must be at least 6 characters"
-    }
-    if len(password) > 72 {
-        return "Password is too long (max 72 characters)"
-    }
-    return ""
+    return passwordProblem(username, password)
 }
 
 // idString turns an ID into text for form fields; 0 means "none".
