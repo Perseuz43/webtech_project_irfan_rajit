@@ -149,6 +149,8 @@ func main() {
     mux.Handle("POST /admin/settings/logo/delete", admin(app.LogoRemove))
 
     mux.Handle("GET /admin/users", admin(app.UserList))
+    mux.Handle("GET /admin/audit", admin(app.AuditPage))
+    mux.Handle("GET /admin/audit/export.csv", admin(app.AuditExport))
     mux.Handle("GET /admin/users/{id}/password", admin(app.UserPasswordForm))
     mux.Handle("POST /admin/users/{id}/password", admin(app.UserPasswordSet))
     mux.Handle("POST /admin/users/{id}/unlock", admin(app.UserUnlock))
@@ -294,5 +296,5 @@ func main() {
     cop := http.NewCrossOriginProtection()
 
     log.Println("Server running on http://localhost:" + cfg.Port)
-    log.Fatal(http.ListenAndServe(":"+cfg.Port, sm.LoadAndSave(cop.Handler(mux))))
+    log.Fatal(http.ListenAndServe(":"+cfg.Port, sm.LoadAndSave(app.Audit(cop.Handler(mux)))))
 }

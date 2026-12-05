@@ -1,0 +1,44 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Audit log</h2>
+<p><a href="/dashboard">&larr; Dashboard</a></p>
+<p class="muted">A record of who changed what, and when. Reading pages is not recorded, and neither are passwords or the text of messages.</p>
+
+<form method="get" action="/admin/audit" class="audit-filter card wide">
+  <div class="audit-grid">
+    <div><label for="f-user">User</label><input type="text" id="f-user" name="user" value="{{$d.Filter.User}}" placeholder="username"></div>
+    <div><label for="f-q">Action contains</label><input type="text" id="f-q" name="q" value="{{$d.Filter.Text}}" placeholder="for example deleted"></div>
+    <div><label for="f-from">From</label><input type="date" id="f-from" name="from" value="{{$d.Filter.From}}"></div>
+    <div><label for="f-to">To</label><input type="date" id="f-to" name="to" value="{{$d.Filter.To}}"></div>
+  </div>
+  <label class="check-row"><input type="checkbox" name="refused" value="1" {{if $d.Filter.Refused}}checked{{end}}> Only refused actions and failed logins</label>
+  <button type="submit">Filter</button>
+  <a href="/admin/audit" class="button secondary">Clear</a>
+  <a href="/admin/audit/export.csv{{if $d.Query}}?{{$d.QueryURL}}{{end}}" class="button secondary">Export to CSV</a>
+</form>
+
+<p class="muted small">{{$d.Total}} entr{{if eq $d.Total 1}}y{{else}}ies{{end}}{{if or $d.Query}} match{{if eq $d.Total 1}}es{{end}} your filter{{end}}. Page {{$d.Page}} of {{$d.Pages}}.</p>
+
+{{if $d.Entries}}
+<table data-plain class="audit">
+  <tr><th>When</th><th>Who</th><th>What</th></tr>
+  {{range $d.Entries}}
+  <tr{{if .Refused}} class="refused"{{end}}>
+    <td>{{.When}}</td>
+    <td>{{if .Username}}{{.Username}}{{if .Role}} <span class="muted small">({{.Role}})</span>{{end}}{{else}}<span class="muted">-</span>{{end}}</td>
+    <td>{{.Action}}</td>
+  </tr>
+  {{end}}
+</table>
+<nav class="pager no-print" aria-label="Pages">
+  {{if $d.PrevPage}}<a class="button secondary" href="/admin/audit?page={{$d.PrevPage}}{{if $d.Query}}&amp;{{$d.QueryURL}}{{end}}">&larr; Newer</a>{{end}}
+  {{if $d.NextPage}}<a class="button secondary" href="/admin/audit?page={{$d.NextPage}}{{if $d.Query}}&amp;{{$d.QueryURL}}{{end}}">Older &rarr;</a>{{end}}
+</nav>
+{{else}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">📜</div>
+  <h3>{{if $d.Query}}Nothing matches your filter{{else}}Nothing recorded yet{{end}}</h3>
+  <p class="muted">{{if $d.Query}}Try fewer filters or a wider date range.{{else}}Changes made by admins and teachers will be listed here.{{end}}</p>
+</div>
+{{end}}
+{{end}}
