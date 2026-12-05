@@ -12,6 +12,8 @@ type UserRow struct {
 
     FailedLogins int  // wrong passwords in the last 15 minutes (filled in by the page)
     Locked       bool // too many of them: the account is locked right now
+
+    LastLogin string // stored time of the last successful login, "" = never
 }
 
 func GetUserByID(db *sql.DB, id int) (*User, error) {
@@ -47,7 +49,7 @@ func SetPassword(db *sql.DB, userID int, password string) error {
 // ListUsers lists every account with the name from its student, teacher or parent profile.
 func ListUsers(db *sql.DB) ([]UserRow, error) {
     rows, err := db.Query(`SELECT u.id, u.username, u.role, COALESCE(s.name, t.name, p.name, ''),
-            COALESCE(sec.must_change, 0)
+            COALESCE(sec.must_change, 0), COALESCE(sec.last_login, '')
         FROM users u
         LEFT JOIN user_security sec ON sec.user_id = u.id
         LEFT JOIN students s ON s.user_id = u.id
@@ -64,7 +66,7 @@ func ListUsers(db *sql.DB) ([]UserRow, error) {
     for rows.Next() {
         var u UserRow
         var must int
-        if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.Name, &must); err != nil {
+        if err := rows.Scan(&u.ID, &u.Username, &u.Role, &u.Name, &must, &u.LastLogin); err != nil {
             return nil, err
         }
         u.MustChange = must == 1

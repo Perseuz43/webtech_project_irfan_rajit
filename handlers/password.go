@@ -112,6 +112,7 @@ func (a *App) UserList(w http.ResponseWriter, r *http.Request) {
     for i := range users {
         users[i].FailedLogins = failed[models.LoginKey(users[i].Username)]
         users[i].Locked = users[i].FailedLogins >= models.MaxFailedLogins
+        users[i].LastLogin = models.FormatLoginTime(users[i].LastLogin)
     }
 
     message := ""
