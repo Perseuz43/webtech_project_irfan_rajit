@@ -1,6 +1,6 @@
 ﻿{{define "content"}}
 <div class="page-head">
-  <h2>Hello, {{.User.Username}}</h2>
+  <h2>{{t .Lang "Hello"}}, {{.User.Username}}</h2>
   <span class="pill">{{.User.Role}}</span>
 </div>
 {{if .Unread}}<p class="msg-alert"><a href="/messages">You have {{.Unread}} unread message{{if ne .Unread 1}}s{{end}}.</a></p>{{end}}

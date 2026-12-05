@@ -1,4 +1,7 @@
-﻿{{define "themeToggle"}}
+{{/* English / Bangla buttons. Call it with the page data. */}}
+{{define "langSwitch"}}<form method="post" action="/language" class="lang-switch no-print"><input type="hidden" name="next" value="{{.Path}}"><button type="submit" name="lang" value="en" class="{{if eq .Lang "en"}}active{{end}}" lang="en" aria-label="English">EN</button><button type="submit" name="lang" value="bn" class="{{if eq .Lang "bn"}}active{{end}}" lang="bn" aria-label="বাংলা">বাং</button></form>{{end}}
+
+{{define "themeToggle"}}
 <button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
   <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
   <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -68,7 +71,7 @@
 {{end}}
 
 {{define "base"}}<!DOCTYPE html>
-<html lang="en" data-theme="{{.Theme}}">
+<html lang="{{.Lang}}" data-theme="{{.Theme}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -83,49 +86,49 @@
   <link rel="stylesheet" href="/static/css/directory.css">
   <link rel="stylesheet" href="/static/css/school.css">
   <link rel="stylesheet" href="/static/css/ui.css?v=2">
-  <link rel="stylesheet" href="/static/css/features.css?v=34">
+  <link rel="stylesheet" href="/static/css/features.css?v=36">
   <link rel="stylesheet" href="/static/css/mobile.css?v=4">
   {{if .School.CSS}}<style>{{.School.CSS}}</style>{{end}}
 </head>
-<body class="{{if .User}}app{{else}}public{{end}}">
+<body class="{{if .User}}app{{else}}public{{end}}"{{if .I18N}} data-i18n="{{.I18N}}"{{end}}>
   {{if .User}}
   <header class="topbar">
     <a href="/dashboard" class="brand" title="{{.School.Name}}">{{template "schoolBadge" .}}</a>
     <nav class="nav" aria-label="Main">
-      <a href="/dashboard" class="{{if eq .Path "/dashboard"}}active{{end}}">Dashboard</a>
-      <a href="/notices" class="{{if or (hasPrefix .Path "/notices") (hasPrefix .Path "/admin/notices")}}active{{end}}">Notices</a>
+      <a href="/dashboard" class="{{if eq .Path "/dashboard"}}active{{end}}">{{t $.Lang "Dashboard"}}</a>
+      <a href="/notices" class="{{if or (hasPrefix .Path "/notices") (hasPrefix .Path "/admin/notices")}}active{{end}}">{{t $.Lang "Notices"}}</a>
       {{if eq .User.Role "admin"}}
-        <a href="/students" class="{{if eq .Path "/students"}}active{{end}}">Directory</a>
-        <a href="/admin/classes" class="{{if hasPrefix .Path "/admin/classes"}}active{{end}}">Classes</a>
-        <a href="/admin/students" class="{{if hasPrefix .Path "/admin/students"}}active{{end}}">Students</a>
-        <a href="/admin/teachers" class="{{if hasPrefix .Path "/admin/teachers"}}active{{end}}">Teachers</a>
-        <a href="/admin/parents" class="{{if hasPrefix .Path "/admin/parents"}}active{{end}}">Parents</a>
-        <a href="/attendance" class="{{if hasPrefix .Path "/attendance"}}active{{end}}">Attendance</a>
-        <a href="/admin/exams" class="{{if or (hasPrefix .Path "/admin/exams") (hasPrefix .Path "/marks")}}active{{end}}">Exams</a>
-        <a href="/admin/grading" class="{{if hasPrefix .Path "/admin/grading"}}active{{end}}">Grading</a>
-        <a href="/admin/fees" class="{{if or (hasPrefix .Path "/admin/fees") (hasPrefix .Path "/admin/charges") (hasPrefix .Path "/admin/dues") (hasPrefix .Path "/admin/payments")}}active{{end}}">Fees</a>
+        <a href="/students" class="{{if eq .Path "/students"}}active{{end}}">{{t $.Lang "Directory"}}</a>
+        <a href="/admin/classes" class="{{if hasPrefix .Path "/admin/classes"}}active{{end}}">{{t $.Lang "Classes"}}</a>
+        <a href="/admin/students" class="{{if hasPrefix .Path "/admin/students"}}active{{end}}">{{t $.Lang "Students"}}</a>
+        <a href="/admin/teachers" class="{{if hasPrefix .Path "/admin/teachers"}}active{{end}}">{{t $.Lang "Teachers"}}</a>
+        <a href="/admin/parents" class="{{if hasPrefix .Path "/admin/parents"}}active{{end}}">{{t $.Lang "Parents"}}</a>
+        <a href="/attendance" class="{{if hasPrefix .Path "/attendance"}}active{{end}}">{{t $.Lang "Attendance"}}</a>
+        <a href="/admin/exams" class="{{if or (hasPrefix .Path "/admin/exams") (hasPrefix .Path "/marks")}}active{{end}}">{{t $.Lang "Exams"}}</a>
+        <a href="/admin/grading" class="{{if hasPrefix .Path "/admin/grading"}}active{{end}}">{{t $.Lang "Grading"}}</a>
+        <a href="/admin/fees" class="{{if or (hasPrefix .Path "/admin/fees") (hasPrefix .Path "/admin/charges") (hasPrefix .Path "/admin/dues") (hasPrefix .Path "/admin/payments")}}active{{end}}">{{t $.Lang "Fees"}}</a>
       {{end}}
       {{if eq .User.Role "teacher"}}
         <a href="/students" class="{{if eq .Path "/students"}}active{{end}}">My students</a>
-        <a href="/attendance" class="{{if eq .Path "/attendance"}}active{{end}}">Attendance</a>
+        <a href="/attendance" class="{{if eq .Path "/attendance"}}active{{end}}">{{t $.Lang "Attendance"}}</a>
         <a href="/attendance/report" class="{{if hasPrefix .Path "/attendance/report"}}active{{end}}">Reports</a>
-        <a href="/timetable" class="{{if eq .Path "/timetable"}}active{{end}}">Timetable</a>
-        <a href="/homework" class="{{if hasPrefix .Path "/homework"}}active{{end}}">Homework</a>
-        <a href="/calendar" class="{{if eq .Path "/calendar"}}active{{end}}">Calendar</a>
-        <a href="/marks" class="{{if hasPrefix .Path "/marks"}}active{{end}}">Marks</a>
-        <a href="/remarks" class="{{if hasPrefix .Path "/remarks"}}active{{end}}">Remarks</a>
-        <a href="/birthdays" class="{{if eq .Path "/birthdays"}}active{{end}}">Birthdays</a>
+        <a href="/timetable" class="{{if eq .Path "/timetable"}}active{{end}}">{{t $.Lang "Timetable"}}</a>
+        <a href="/homework" class="{{if hasPrefix .Path "/homework"}}active{{end}}">{{t $.Lang "Homework"}}</a>
+        <a href="/calendar" class="{{if eq .Path "/calendar"}}active{{end}}">{{t $.Lang "Calendar"}}</a>
+        <a href="/marks" class="{{if hasPrefix .Path "/marks"}}active{{end}}">{{t $.Lang "Marks"}}</a>
+        <a href="/remarks" class="{{if hasPrefix .Path "/remarks"}}active{{end}}">{{t $.Lang "Remarks"}}</a>
+        <a href="/birthdays" class="{{if eq .Path "/birthdays"}}active{{end}}">{{t $.Lang "Birthdays"}}</a>
       {{end}}
       {{if eq .User.Role "student"}}
-        <a href="/timetable" class="{{if eq .Path "/timetable"}}active{{end}}">Timetable</a>
-        <a href="/homework" class="{{if hasPrefix .Path "/homework"}}active{{end}}">Homework</a>
-        <a href="/calendar" class="{{if eq .Path "/calendar"}}active{{end}}">Calendar</a>
-        <a href="/my-attendance" class="{{if eq .Path "/my-attendance"}}active{{end}}">My attendance</a>
-        <a href="/my-results" class="{{if hasPrefix .Path "/my-results"}}active{{end}}">My results</a>
-        <a href="/my-fees" class="{{if hasPrefix .Path "/my-fees"}}active{{end}}">My fees</a>
+        <a href="/timetable" class="{{if eq .Path "/timetable"}}active{{end}}">{{t $.Lang "Timetable"}}</a>
+        <a href="/homework" class="{{if hasPrefix .Path "/homework"}}active{{end}}">{{t $.Lang "Homework"}}</a>
+        <a href="/calendar" class="{{if eq .Path "/calendar"}}active{{end}}">{{t $.Lang "Calendar"}}</a>
+        <a href="/my-attendance" class="{{if eq .Path "/my-attendance"}}active{{end}}">{{t $.Lang "My attendance"}}</a>
+        <a href="/my-results" class="{{if hasPrefix .Path "/my-results"}}active{{end}}">{{t $.Lang "My results"}}</a>
+        <a href="/my-fees" class="{{if hasPrefix .Path "/my-fees"}}active{{end}}">{{t $.Lang "My fees"}}</a>
       {{end}}
       {{if or (eq .User.Role "admin") (eq .User.Role "teacher") (eq .User.Role "parent")}}
-        <a href="/messages" class="{{if hasPrefix .Path "/messages"}}active{{end}}">Messages{{if .Unread}} <span class="badge">{{.Unread}}</span>{{end}}</a>
+        <a href="/messages" class="{{if hasPrefix .Path "/messages"}}active{{end}}">{{t $.Lang "Messages"}}{{if .Unread}} <span class="badge">{{.Unread}}</span>{{end}}</a>
       {{end}}
     </nav>
     <div class="topbar-right">
@@ -140,15 +143,16 @@
         <noscript><button type="submit">Go</button></noscript>
       </form>
       {{end}}
+      {{template "langSwitch" .}}
       {{template "themeToggle"}}
       <div class="user-chip"><span>{{.User.Username}}</span><span class="role-badge">{{.User.Role}}</span></div>
-      <a href="/account/password" class="topbar-link">Password</a>
-      <form method="post" action="/logout" class="inline"><button type="submit" class="ghost">Logout</button></form>
+      <a href="/account/password" class="topbar-link">{{t .Lang "Password"}}</a>
+      <form method="post" action="/logout" class="inline"><button type="submit" class="ghost">{{t .Lang "Logout"}}</button></form>
     </div>
   </header>
   {{else}}
   <div class="school-corner">{{template "schoolBadge" .}}</div>
-  <div class="theme-float">{{template "themeToggle"}}</div>
+  <div class="theme-float">{{template "langSwitch" .}}{{template "themeToggle"}}</div>
   {{end}}
 
   <main class="{{if .User}}content{{else}}public-main{{end}}">
@@ -160,7 +164,7 @@
   </main>
 
   <script src="/static/js/theme.js"></script>
-  <script src="/static/js/ui.js?v=5" defer></script>
+  <script src="/static/js/ui.js?v=6" defer></script>
 </body>
 </html>
 {{end}}

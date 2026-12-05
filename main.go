@@ -116,6 +116,7 @@ func main() {
     mux.HandleFunc("GET /login", app.LoginForm)
     mux.HandleFunc("POST /login", app.Login)
     mux.HandleFunc("POST /logout", app.Logout)
+    mux.HandleFunc("POST /language", app.LanguageSwitch)
     mux.HandleFunc("POST /theme", app.SetTheme)
     mux.HandleFunc("GET /logo", app.LogoServe)
 

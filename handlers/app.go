@@ -38,6 +38,8 @@ type PageData struct {
     Path   string
     School SchoolInfo
 
+    Lang        string                // "en" or "bn": the language of this visitor
+    I18N        string                // the Bangla dictionary as JSON (only when the page is in Bangla)
     Unread      int                   // unread messages (admins, teachers and parents)
     Years       []models.AcademicYear // admins: every academic year, for the menu bar
     WorkingYear *models.AcademicYear  // admins: the year they are viewing (nil = all years)
@@ -46,7 +48,7 @@ type PageData struct {
 // New parses every page in the templates folder together with the shared layout.
 // A page named templates/exams.html is rendered with a.render(..., "exams", ...).
 func New(db *sql.DB, sm *scs.SessionManager) (*App, error) {
-    funcs := template.FuncMap{"hasPrefix": strings.HasPrefix}
+    funcs := template.FuncMap{"hasPrefix": strings.HasPrefix, "t": tr}
 
     files, err := filepath.Glob("templates/*.html")
     if err != nil {
@@ -94,6 +96,10 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, page string, status
         data.Years, data.WorkingYear = a.workingYear(r)
     }
     data.Unread = a.loadUnread(data.User)
+    data.Lang = a.currentLang(r)
+    if data.Lang == langBangla {
+        data.I18N = banglaJSON
+    }
 
     var buf bytes.Buffer
     if err := tmpl.ExecuteTemplate(&buf, "base", data); err != nil {

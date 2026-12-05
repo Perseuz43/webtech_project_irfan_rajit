@@ -431,6 +431,29 @@
     try { if (document.execCommand("copy")) done(); } catch (e) { /* the text stays selected for Ctrl+C */ }
   }
 
+  /* ---------- Bangla: translate the headings, buttons and labels the server did not ---------- */
+
+  var TRANSLATE = "h1, h2, h3, h4, th, label, legend, button, a.button, summary, option, .pill, .muted, .tile strong, .tile span, .empty-state p, td.actions a, .dash-section-head a, .msg-tabs a, .nav-toggle span:last-child, p";
+
+  function setupTranslation() {
+    var raw = document.body.getAttribute("data-i18n");
+    if (!raw) return;
+    var dict;
+    try { dict = JSON.parse(raw); } catch (e) { return; }
+
+    Array.prototype.forEach.call(document.querySelectorAll(TRANSLATE), function (el) {
+      if (el.children.length > 0) return;                       // only elements that hold plain text
+      var text = el.textContent.trim();
+      if (text && Object.prototype.hasOwnProperty.call(dict, text)) {
+        el.textContent = el.textContent.replace(text, dict[text]);
+      }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[placeholder]"), function (el) {
+      var p = el.getAttribute("placeholder");
+      if (Object.prototype.hasOwnProperty.call(dict, p)) el.setAttribute("placeholder", dict[p]);
+    });
+  }
+
   /* ---------- go ---------- */
 
   setupNav();
@@ -442,4 +465,5 @@
   setupPasswordStrength();
   setupSubmitFeedback();
   setupCopyButtons();
+  setupTranslation();
 })();
