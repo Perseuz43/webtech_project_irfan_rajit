@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Reminder history</h2>
+<p><a href="/admin/reminders">&larr; Fee reminders</a></p>
+{{if $d.Log}}
+<table data-plain>
+  <tr><th>When</th><th>Student</th><th>Class</th><th>Owed then</th><th>Marked by</th></tr>
+  {{range $d.Log}}<tr><td>{{.When}}</td><td>{{.Student}}</td><td>{{.Class}}</td><td>{{.Amount}}</td><td>{{.By}}</td></tr>{{end}}
+</table>
+{{else}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">🗒️</div>
+  <h3>No reminders recorded yet</h3>
+  <p class="muted">Press <strong>Mark as reminded</strong> on the Fee reminders page after you contact a family.</p>
+</div>
+{{end}}
+{{end}}

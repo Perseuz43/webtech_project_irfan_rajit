@@ -248,6 +248,9 @@ func main() {
     mux.Handle("GET /admin/payments/{pid}/receipt", admin(app.ReceiptAdmin))
     mux.Handle("GET /admin/dues", admin(app.DuesReport))
     mux.Handle("GET /admin/dues/export.csv", admin(app.DuesExport))
+    mux.Handle("GET /admin/reminders", admin(app.RemindersPage))
+    mux.Handle("GET /admin/reminders/history", admin(app.RemindersHistory))
+    mux.Handle("POST /admin/reminders/{id}/sent", admin(app.ReminderMarkSent))
 
     // notices (admin writes, everyone reads their own on /notices)
     mux.Handle("GET /admin/notices/new", admin(app.NoticeNewForm))

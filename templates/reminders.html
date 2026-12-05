@@ -1,0 +1,43 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Fee reminders</h2>
+<p><a href="/admin/dues">&larr; Dues report</a> | <a href="/admin/reminders/history">Reminder history</a></p>
+<p class="muted">Students whose fees are past the due date. For each one the program has written a polite message. <strong>Send SMS</strong> opens the text-message app on your phone with the message ready (open this page on your phone), and <strong>Copy message</strong> lets you paste it into WhatsApp or anywhere else. The program does not send anything by itself.</p>
+
+<form method="get" action="/admin/reminders" class="inline-form">
+  <select name="class_id" aria-label="Class">
+    <option value="">All classes</option>
+    {{range $d.Classes}}<option value="{{.ID}}" {{if eq $d.ClassID .ID}}selected{{end}}>{{.Name}}</option>{{end}}
+  </select>
+  <label class="check-row"><input type="checkbox" name="hide" value="7" {{if $d.HideDays}}checked{{end}}> Hide students reminded in the last 7 days</label>
+  <button type="submit">Show</button>
+</form>
+{{if $d.Hidden}}<p class="muted small">{{$d.Hidden}} student{{if ne $d.Hidden 1}}s were{{else}} was{{end}} hidden because they were reminded recently.</p>{{end}}
+
+{{if $d.Rows}}
+<p><strong>{{len $d.Rows}}</strong> student{{if ne (len $d.Rows) 1}}s{{end}} owe <strong>{{$d.Total}}</strong> in total.</p>
+<table data-plain class="reminders">
+  <tr><th>Student</th><th>Guardian</th><th>Overdue</th><th>Last reminded</th><th>Message</th></tr>
+  {{range $d.Rows}}
+  <tr>
+    <td><strong>{{.Student}}</strong><div class="muted small">{{.Class}}, roll {{.Roll}}</div></td>
+    <td>{{if .Guardian}}{{.Guardian}}{{else}}<span class="muted">-</span>{{end}}<div class="muted small">{{if .Phone}}{{.Phone}}{{else}}no phone number{{end}}</div></td>
+    <td><strong>{{.Total}}</strong><div class="muted small">{{len .Items}} bill{{if ne (len .Items) 1}}s{{end}}, {{.OldestDays}} day{{if ne .OldestDays 1}}s{{end}} late</div></td>
+    <td>{{if eq .LastReminded "never"}}<span class="muted">never</span>{{else}}{{.LastReminded}}{{end}}</td>
+    <td class="actions">
+      {{if .SMSLink}}<a class="button" href="{{.SMSLink}}">Send SMS</a>{{end}}
+      <button type="button" class="secondary" data-copy="#msg-{{.StudentID}}">Copy message</button>
+      <form method="post" action="/admin/reminders/{{.StudentID}}/sent" class="inline"><input type="hidden" name="class_id" value="{{$d.ClassID}}"><button type="submit" class="secondary" title="Remember that this family was reminded today">Mark as reminded</button></form>
+      <details><summary class="muted small">Show message</summary><textarea readonly id="msg-{{.StudentID}}" rows="5">{{.Message}}</textarea></details>
+    </td>
+  </tr>
+  {{end}}
+</table>
+{{else}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">✅</div>
+  <h3>Nobody is behind with their fees</h3>
+  <p class="muted">Students appear here after a bill passes its due date without being paid in full.</p>
+</div>
+{{end}}
+{{end}}

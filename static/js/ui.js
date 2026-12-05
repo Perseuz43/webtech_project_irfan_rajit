@@ -402,6 +402,35 @@
     window.addEventListener("resize", function () { if (window.innerWidth > 900) setOpen(false); });
   }
 
+  /* ---------- "Copy" buttons: <button data-copy="#id"> copies the text of that box ---------- */
+
+  function setupCopyButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var box = document.querySelector(btn.getAttribute("data-copy"));
+        if (!box) return;
+        var text = box.value !== undefined ? box.value : box.textContent;
+        var done = function () {
+          var old = btn.getAttribute("data-label") || btn.textContent;
+          btn.setAttribute("data-label", old);
+          btn.textContent = "Copied!";
+          setTimeout(function () { btn.textContent = old; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(box, done); });
+        } else {
+          fallback(box, done);
+        }
+      });
+    });
+  }
+  function fallback(box, done) {            // older browsers: select the text and use the old copy command
+    var details = box.closest("details");
+    if (details) details.open = true;
+    box.focus(); box.select();
+    try { if (document.execCommand("copy")) done(); } catch (e) { /* the text stays selected for Ctrl+C */ }
+  }
+
   /* ---------- go ---------- */
 
   setupNav();
@@ -412,4 +441,5 @@
   setupPasswordToggles();
   setupPasswordStrength();
   setupSubmitFeedback();
+  setupCopyButtons();
 })();
