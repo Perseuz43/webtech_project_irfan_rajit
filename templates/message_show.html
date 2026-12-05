@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>{{$d.Subject}}</h2>
+{{template "msgTabs" .}}
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+
+<div class="thread">
+  {{range $m := $d.Thread}}
+  <article class="msg-card{{if $m.Mine}} mine{{end}}"{{if $m.Last}} id="last"{{end}}>
+    <p class="muted small"><strong>{{if $m.Mine}}You{{else}}{{$m.OtherName}}{{end}}</strong> | {{$m.CreatedAt}}{{if $m.Mine}} | {{if $m.Read}}read{{else}}not read yet{{end}}{{end}}</p>
+    <div class="msg-body">{{$m.Body}}</div>
+  </article>
+  {{end}}
+</div>
+
+<form method="post" action="/messages/{{$d.ID}}/reply" class="card wide">
+  <label for="body">Reply to {{$d.Other}}</label>
+  <textarea id="body" name="body" rows="4" maxlength="{{$d.MaxBody}}" required>{{$d.Draft}}</textarea>
+  <button type="submit" data-loading="Sending...">Send reply</button>
+</form>
+
+<form method="post" action="/messages/{{$d.ID}}/delete" onsubmit="return confirm('Delete this whole conversation from your mailbox? The other person keeps their copy.')">
+  <button type="submit" class="danger">Delete conversation</button>
+</form>
+{{end}}

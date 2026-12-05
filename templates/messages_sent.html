@@ -1,0 +1,27 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head"><h2>Sent messages</h2><a href="/messages/new" class="button">New message</a></div>
+{{template "msgTabs" .}}
+{{if $d.Notice}}<p class="success">{{$d.Notice}}</p>{{end}}
+
+{{if $d.Messages}}
+<table data-plain>
+  <tr><th>To</th><th>Subject</th><th>Sent</th><th>Status</th></tr>
+  {{range $d.Messages}}
+  <tr>
+    <td>{{.OtherName}}</td>
+    <td><a href="/messages/{{.ID}}"><strong>{{.Subject}}</strong></a><div class="muted small msg-preview">{{.Body}}</div></td>
+    <td>{{.CreatedAt}}</td>
+    <td>{{if .Read}}<span class="pill">read</span>{{else}}<span class="muted">not read yet</span>{{end}}</td>
+  </tr>
+  {{end}}
+</table>
+{{else}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">📤</div>
+  <h3>No sent messages</h3>
+  <p class="muted">Messages you send will be listed here.</p>
+  <a href="/messages/new" class="button">Write a message</a>
+</div>
+{{end}}
+{{end}}

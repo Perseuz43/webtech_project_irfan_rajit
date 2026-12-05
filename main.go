@@ -101,6 +101,10 @@ func main() {
     student := func(h http.HandlerFunc) http.Handler { return requireStudent(h) }
     parent := func(h http.HandlerFunc) http.Handler { return requireParent(h) }
 
+    messenger := func(h http.HandlerFunc) http.Handler {
+        return middleware.RequireRole(sm, "admin", "teacher", "parent")(h)
+    }
+
     mux := http.NewServeMux()
 
     // serve CSS/JS files
@@ -120,6 +124,13 @@ func main() {
     mux.Handle("GET /notices", login(app.NoticeList))
     mux.Handle("GET /timetable", login(app.Timetable))
     mux.Handle("GET /calendar", login(app.CalendarPage))
+    mux.Handle("GET /messages/new", messenger(app.MessageNewForm))
+    mux.Handle("POST /messages", messenger(app.MessageSend))
+    mux.Handle("GET /messages/sent", messenger(app.MessagesSent))
+    mux.Handle("GET /messages", messenger(app.MessagesInbox))
+    mux.Handle("GET /messages/{id}", messenger(app.MessageShow))
+    mux.Handle("POST /messages/{id}/reply", messenger(app.MessageReply))
+    mux.Handle("POST /messages/{id}/delete", messenger(app.MessageDelete))
     mux.Handle("GET /homework", login(app.HomeworkList))
     mux.Handle("GET /homework/new", staff(app.HomeworkNewForm))
     mux.Handle("POST /homework", staff(app.HomeworkCreate))

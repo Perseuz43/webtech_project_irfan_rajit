@@ -1,0 +1,31 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>New message</h2>
+{{template "msgTabs" .}}
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+
+{{if not $d.Recipients}}
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">✉️</div>
+  <h3>There is nobody to write to yet</h3>
+  <p class="muted">{{if eq .User.Role "parent"}}You can write to the school office and to your children's teachers once your children are linked to your account and have classes.{{else}}You can write to the parents of students in the classes you teach, once the administrator has linked parents and assigned your subjects.{{end}}</p>
+</div>
+{{else}}
+<form method="post" action="/messages" class="card wide">
+  <label for="to">To</label>
+  <select name="to" id="to" required>
+    <option value="">Choose a person...</option>
+    {{range $d.Recipients}}<option value="{{.UserID}}" {{if eq $d.To .UserID}}selected{{end}}>{{.Name}}{{if .Detail}} ({{.Detail}}){{end}}</option>{{end}}
+  </select>
+
+  <label for="subject">Subject</label>
+  <input type="text" id="subject" name="subject" value="{{$d.Subject}}" maxlength="{{$d.MaxSubject}}" required>
+
+  <label for="body">Message</label>
+  <textarea id="body" name="body" rows="7" maxlength="{{$d.MaxBody}}" required>{{$d.Body}}</textarea>
+  <p class="muted small">Up to {{$d.MaxBody}} characters. Only the person you choose can read it, and the school office cannot be added secretly.</p>
+
+  <button type="submit" data-loading="Sending...">Send message</button>
+</form>
+{{end}}
+{{end}}

@@ -3,6 +3,7 @@
   <h2>Hello, {{.User.Username}}</h2>
   <span class="pill">{{.User.Role}}</span>
 </div>
+{{if .Unread}}<p class="msg-alert"><a href="/messages">You have {{.Unread}} unread message{{if ne .Unread 1}}s{{end}}.</a></p>{{end}}
 {{with .Data}}<p class="muted small login-note">{{if .FirstLogin}}Welcome! This is your first sign-in.{{else}}Last sign-in: {{.LastLogin}}{{end}}</p>{{end}}
 
 {{if eq .User.Role "admin"}}
@@ -15,6 +16,7 @@
     <a class="tile" href="/students"><strong>My students</strong><span>Students and parent contacts</span></a>
     <a class="tile" href="/timetable"><strong>My timetable</strong><span>Your lessons this week</span></a>
     <a class="tile" href="/homework"><strong>Homework</strong><span>Post and manage homework</span></a>
+    <a class="tile" href="/messages/new"><strong>Messages</strong><span>Write to parents or the office</span></a>
     <a class="tile" href="/calendar"><strong>Calendar</strong><span>Holidays, exams and events</span></a>
     <a class="tile" href="/attendance"><strong>Take attendance</strong><span>Mark a class for any date</span></a>
     <a class="tile" href="/attendance/report"><strong>Attendance report</strong><span>Totals by class and date range</span></a>
@@ -159,7 +161,7 @@
 
   {{with .Parent}}
   <h3>My children</h3>
-  <p><a href="/calendar">School calendar</a></p>
+  <p><a href="/calendar">School calendar</a> | <a href="/messages/new">Message a teacher</a> | <a href="/messages/sent">Sent messages</a></p>
   {{if $d.Children}}
   <div class="tiles">
     {{range $d.Children}}

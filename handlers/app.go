@@ -35,6 +35,7 @@ type PageData struct {
     Path   string
     School SchoolInfo
 
+    Unread      int                   // unread messages (admins, teachers and parents)
     Years       []models.AcademicYear // admins: every academic year, for the menu bar
     WorkingYear *models.AcademicYear  // admins: the year they are viewing (nil = all years)
 }
@@ -89,6 +90,7 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, page string, status
     if data.User != nil && data.User.Role == "admin" {
         data.Years, data.WorkingYear = a.workingYear(r)
     }
+    data.Unread = a.loadUnread(data.User)
 
     var buf bytes.Buffer
     if err := tmpl.ExecuteTemplate(&buf, "base", data); err != nil {

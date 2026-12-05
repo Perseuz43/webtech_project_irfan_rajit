@@ -29,6 +29,7 @@
   <a class="tile" href="/admin/classes"><strong>Classes and subjects</strong><span>Classes, sections and subjects</span></a>
   <a class="tile" href="/admin/timetable"><strong>Timetable</strong><span>Weekly lessons for each class</span></a>
   <a class="tile" href="/homework"><strong>Homework</strong><span>See and post homework</span></a>
+  <a class="tile" href="/messages/new"><strong>Messages</strong><span>Write to teachers and parents</span></a>
   <a class="tile" href="/calendar"><strong>Calendar</strong><span>Holidays, exams and events</span></a>
   <a class="tile" href="/admin/students"><strong>Students</strong><span>Add, edit and remove students</span></a>
   <a class="tile" href="/admin/id-cards"><strong>ID cards</strong><span>Print student ID cards</span></a>
@@ -52,6 +53,9 @@
 {{end}}
 
 {{/* Tells admins which academic year a list is showing. Call it with the page data: {{template "yearNote" .}} */}}
+{{/* Inbox / Sent / New tabs on the message pages. Call it with the page data. */}}
+{{define "msgTabs"}}<nav class="msg-tabs" aria-label="Messages"><a href="/messages" class="{{if eq .Path "/messages"}}active{{end}}">Inbox{{if .Unread}} <span class="badge">{{.Unread}}</span>{{end}}</a><a href="/messages/sent" class="{{if eq .Path "/messages/sent"}}active{{end}}">Sent</a><a href="/messages/new" class="{{if eq .Path "/messages/new"}}active{{end}}">New message</a></nav>{{end}}
+
 {{define "yearNote"}}{{with .WorkingYear}}<p class="year-note">Showing academic year <strong>{{.Name}}</strong> ({{.StartDate}} to {{.EndDate}}). Change the year in the top bar to see other years.</p>{{end}}{{end}}
 
 {{define "schoolBadge"}}
@@ -75,7 +79,7 @@
   <link rel="stylesheet" href="/static/css/directory.css">
   <link rel="stylesheet" href="/static/css/school.css">
   <link rel="stylesheet" href="/static/css/ui.css?v=2">
-  <link rel="stylesheet" href="/static/css/features.css?v=22">
+  <link rel="stylesheet" href="/static/css/features.css?v=26">
   <link rel="stylesheet" href="/static/css/mobile.css?v=4">
   {{if .School.CSS}}<style>{{.School.CSS}}</style>{{end}}
 </head>
@@ -115,6 +119,9 @@
         <a href="/my-attendance" class="{{if eq .Path "/my-attendance"}}active{{end}}">My attendance</a>
         <a href="/my-results" class="{{if hasPrefix .Path "/my-results"}}active{{end}}">My results</a>
         <a href="/my-fees" class="{{if hasPrefix .Path "/my-fees"}}active{{end}}">My fees</a>
+      {{end}}
+      {{if or (eq .User.Role "admin") (eq .User.Role "teacher") (eq .User.Role "parent")}}
+        <a href="/messages" class="{{if hasPrefix .Path "/messages"}}active{{end}}">Messages{{if .Unread}} <span class="badge">{{.Unread}}</span>{{end}}</a>
       {{end}}
     </nav>
     <div class="topbar-right">
