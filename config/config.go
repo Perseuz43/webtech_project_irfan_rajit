@@ -10,6 +10,9 @@ type Config struct {
     // AdminPasswordIsDefault is true when ADMIN_PASSWORD was not set, so the well-known
     // default is in use and must be changed at the first login.
     AdminPasswordIsDefault bool
+
+    // DemoData (DEMO_DATA=1) fills an empty database with an example school at startup.
+    DemoData bool
 }
 
 // Load reads settings from environment variables, with sensible defaults.
@@ -20,6 +23,7 @@ func Load() Config {
         AdminPassword: getEnv("ADMIN_PASSWORD", "admin123"),
 
         AdminPasswordIsDefault: os.Getenv("ADMIN_PASSWORD") == "",
+        DemoData:               os.Getenv("DEMO_DATA") == "1" || os.Getenv("DEMO_DATA") == "true",
     }
 }
 

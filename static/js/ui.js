@@ -343,9 +343,70 @@
     });
   }
 
+  /* ---------- tables turn into cards on phones (the CSS does it; this adds the labels) ---------- */
+
+  var NOT_CARDS = ".calendar, .tt-grid, .tt-view, .tt-times, .profile, .doc-table";
+
+  function setupStackedTables() {
+    var tables = document.querySelectorAll("main table");
+    Array.prototype.forEach.call(tables, function (table) {
+      if (table.matches(NOT_CARDS) || table.querySelector("table")) return;
+      var rows = Array.prototype.slice.call(table.rows);
+      if (rows.length < 2) return;
+
+      var head = rows[0];
+      var heads = Array.prototype.slice.call(head.cells);
+      if (!heads.length || !heads.every(function (c) { return c.tagName === "TH"; })) return;
+
+      var simple = rows.slice(1).every(function (r) {
+        return r.cells.length === heads.length &&
+          !Array.prototype.some.call(r.cells, function (c) { return c.tagName === "TH" || c.colSpan > 1; });
+      });
+      if (!simple) return;
+
+      var labels = heads.map(function (h) { return h.textContent.replace(/\s+/g, " ").trim(); });
+      rows.slice(1).forEach(function (r) {
+        Array.prototype.forEach.call(r.cells, function (cell, i) { cell.setAttribute("data-label", labels[i]); });
+      });
+      head.classList.add("stack-head");
+      table.classList.add("stack-mobile");
+    });
+  }
+
+  /* ---------- phone menu ---------- */
+
+  function setupMobileNav() {
+    var topbar = document.querySelector(".topbar");
+    var nav = topbar && topbar.querySelector(".nav");
+    if (!nav) return;
+
+    nav.id = nav.id || "main-nav";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-toggle";
+    btn.setAttribute("aria-controls", nav.id);
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<span class="nav-toggle-icon" aria-hidden="true">\u2630</span><span>Menu</span>';
+    nav.parentNode.insertBefore(btn, nav);
+    topbar.classList.add("has-toggle");
+
+    function setOpen(open) {
+      nav.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.querySelector(".nav-toggle-icon").textContent = open ? "\u2715" : "\u2630";
+    }
+    btn.addEventListener("click", function () { setOpen(!nav.classList.contains("open")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); btn.focus(); }
+    });
+    window.addEventListener("resize", function () { if (window.innerWidth > 900) setOpen(false); });
+  }
+
   /* ---------- go ---------- */
 
   setupNav();
+  setupMobileNav();
+  setupStackedTables();
   setupTables();
   setupFade();
   setupPasswordToggles();

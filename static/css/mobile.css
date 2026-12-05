@@ -1,0 +1,94 @@
+/* mobile.css - layout for phones and small tablets. Each block says which part of the site it is for. */
+
+/* ---------- top bar: a Menu button replaces the long list of links ---------- */
+.nav-toggle { display: none; }
+
+@media (max-width: 900px) {
+  .topbar { gap: 0.4rem 0.75rem; padding: 0 1rem; }
+  .topbar .brand { order: 0; }
+
+  .nav-toggle {
+    display: inline-flex; align-items: center; gap: 0.4rem; order: 1; margin: 0 0 0 auto;
+    min-height: 40px; padding: 0.4rem 0.8rem; border: 0; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  }
+  .nav-toggle:hover { background: rgba(255, 255, 255, 0.22); }
+  .nav-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .topbar-right { order: 2; width: 100%; margin-left: 0; padding-bottom: 0.5rem; flex-wrap: wrap; row-gap: 0.4rem; }
+
+  /* the links stay visible without JavaScript; with it they fold into the Menu button */
+  .topbar.has-toggle .nav { display: none; order: 3; flex: 1 1 100%; flex-direction: column; gap: 0; padding: 0 0 0.6rem; }
+  .topbar.has-toggle .nav.open { display: flex; }
+  .topbar.has-toggle .nav a { padding: 0.75rem 0.9rem; font-size: 1rem; border-radius: 8px; }
+  .topbar.has-toggle .nav a.active { box-shadow: none; }
+}
+
+/* ---------- tables become one card per row on phones ---------- */
+@media (max-width: 720px) {
+  table.stack-mobile { display: block; min-width: 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; margin: 0.75rem 0; }
+  table.stack-mobile tbody { display: block; }
+  table.stack-mobile tr.stack-head { display: none; }
+  table.stack-mobile tr {
+    display: block; margin: 0 0 0.75rem; padding: 0.2rem 0.9rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  table.stack-mobile tr:hover td { background: transparent; }
+  table.stack-mobile td {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.5rem 0; text-align: right; border-bottom: 1px solid var(--border); overflow-wrap: anywhere;
+  }
+  table.stack-mobile tr td:last-child { border-bottom: 0; }
+  table.stack-mobile td::before {
+    content: attr(data-label); flex: none; max-width: 45%; text-align: left;
+    color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  table.stack-mobile td[data-label=""]::before { display: none; }
+  table.stack-mobile td.thumb-cell { justify-content: flex-start; width: auto; padding-right: 0; }
+  table.stack-mobile td.actions { flex-wrap: wrap; justify-content: flex-end; white-space: normal; gap: 0.5rem 0.9rem; }
+  table.stack-mobile td.actions::before { display: none; }
+  table.stack-mobile td.actions form.inline { margin: 0; }
+  table.stack-mobile td input, table.stack-mobile td select, table.stack-mobile td textarea { max-width: 60%; }
+}
+
+/* ---------- other wide content scrolls inside itself, not the whole page ---------- */
+@media (max-width: 720px) {
+  main table:not(.stack-mobile):not(.calendar):not(.profile) { display: block; max-width: 100%; overflow-x: auto; }
+  .tt-scroll, .cal-scroll { max-width: 100%; }
+  .tt-grid { min-width: 780px; }
+  .report-student { flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+  .report-student table.profile { width: 100%; }
+  .report-student .student-photo.photo-lg, .report-student .avatar.avatar-lg { margin: 0.5rem 0 0; }
+}
+
+/* ---------- forms and buttons: big enough to tap, and no automatic zoom on iPhones ---------- */
+@media (max-width: 720px) {
+  input, select, textarea { font-size: 16px; min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { min-height: 0; }
+  button, .button, a.button { min-height: 44px; }
+  button.pw-toggle { min-height: 36px; }
+  .card, .card.wide { max-width: none; width: 100%; box-sizing: border-box; }
+  .card button[type="submit"], form.card > button { width: 100%; }
+  .inline-form { flex-wrap: wrap; }
+  .inline-form select, .inline-form input { flex: 1 1 100%; width: 100%; }
+  .page-head { flex-wrap: wrap; gap: 0.5rem; }
+  .actions-bar { flex-wrap: wrap; }
+  .table-tools input[type="search"] { max-width: none; }
+  .hw-actions, .event-actions { flex-wrap: wrap; }
+  .birthday-list li { grid-template-columns: 5rem 1fr; }
+  .birthday-list li > :last-child { grid-column: 2; }
+  .lesson-list li { grid-template-columns: 7rem 1fr; }
+  .year-note { font-size: 0.85rem; }
+}
+
+/* ---------- calendar: in portrait the month list replaces the tiny grid ---------- */
+.cal-phone-note { display: none; }
+@media (max-width: 640px) and (orientation: portrait) {
+  .cal-scroll { display: none; }
+  .cal-phone-note { display: block; }
+}
+
+@media (max-width: 720px) {
+  table.profile, table.tt-times { min-width: 0; width: 100%; }
+  .tt-times input[type="time"] { min-width: 0; width: 100%; }
+}

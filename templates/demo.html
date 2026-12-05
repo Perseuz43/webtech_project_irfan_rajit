@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$d := .Data}}
+<h2>Demo data</h2>
+<p><a href="/dashboard">&larr; Dashboard</a></p>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+{{if $d.Done}}<p class="success" data-keep>Demo data was loaded. Look around the Students, Classes and Teachers pages.</p>{{end}}
+
+<p>Fill an <strong>empty</strong> school with an example so you can show every feature without typing anything first: three classes, subjects, five teachers, eighteen students and their parents. Every demo account uses the same password.</p>
+
+<table data-plain class="demo-accounts">
+  <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+  <tr><td>Teacher</td><td><code>{{$d.Teacher}}</code></td><td><code>{{$d.Password}}</code></td></tr>
+  <tr><td>Student</td><td><code>{{$d.Student}}</code></td><td><code>{{$d.Password}}</code></td></tr>
+  <tr><td>Parent</td><td><code>{{$d.Parent}}</code></td><td><code>{{$d.Password}}</code></td></tr>
+</table>
+
+{{if $d.Possible}}
+<form method="post" action="/admin/demo" onsubmit="return confirm('Load the demo school now?')">
+  <button type="submit" data-loading="Loading demo data...">Load demo data</button>
+</form>
+{{else}}
+<p class="muted">{{if $d.Done}}Done.{{else}}Demo data can only be loaded while the school is empty (no classes, students, teachers or parents), so it never mixes with real records.{{end}}</p>
+{{end}}
+<p class="muted small">You can also load it when the program starts: set the environment variable <code>DEMO_DATA=1</code> before <code>go run main.go</code>, on a new database.</p>
+{{end}}

@@ -1,6 +1,7 @@
 ﻿package main
 
 import (
+    "errors"
     "log"
     "net/http"
     "time"
@@ -68,6 +69,16 @@ func main() {
     }
     if err := models.SeedGrading(db); err != nil {
         log.Fatal("creating grading systems failed: ", err)
+    }
+    if cfg.DemoData {
+        switch err := models.SeedDemo(db); {
+        case err == nil:
+            log.Println("Demo data loaded (DEMO_DATA is on). Demo accounts use the password", models.DemoPassword)
+        case errors.Is(err, models.ErrDemoNotEmpty):
+            log.Println("DEMO_DATA is on, but the school already has data, so no demo data was added")
+        default:
+            log.Fatal("loading demo data failed: ", err)
+        }
     }
 
     sm := scs.New()
@@ -180,6 +191,8 @@ func main() {
     mux.Handle("GET /admin/events/{id}/edit", admin(app.EventEditForm))
     mux.Handle("POST /admin/events/{id}", admin(app.EventUpdate))
     mux.Handle("POST /admin/events/{id}/delete", admin(app.EventDelete))
+    mux.Handle("GET /admin/demo", admin(app.DemoPage))
+    mux.Handle("POST /admin/demo", admin(app.DemoLoad))
     mux.Handle("GET /admin/years", admin(app.YearsPage))
     mux.Handle("POST /admin/years", admin(app.YearCreate))
     mux.Handle("POST /admin/years/{id}/current", admin(app.YearMakeCurrent))

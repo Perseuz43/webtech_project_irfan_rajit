@@ -12,6 +12,7 @@
   {{if ne $d.Month $d.ThisMonth}}<a href="/calendar" class="button secondary">Today</a>{{end}}
 </div>
 
+<p class="cal-phone-note muted small">Turn your phone sideways to see the month grid. The list below shows everything planned this month.</p>
 <div class="cal-scroll">
   <table class="calendar" data-plain>
     <tr>{{range $d.Weekdays}}<th>{{.}}</th>{{end}}</tr>
