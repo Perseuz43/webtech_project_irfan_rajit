@@ -218,3 +218,15 @@ fieldset.pay-methods legend { padding: 0 0.4rem; font-weight: 600; }
 .lang-switch button { margin: 0; min-height: 0; padding: 0.3rem 0.6rem; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .lang-switch button.active { background: var(--btn); color: #fff; }
 .theme-float { display: flex; gap: 0.5rem; align-items: center; }
+
+/* ---------- grouped dashboard tiles ---------- */
+.tile-group { margin: 1.4rem 0 0; }
+.tile-group[hidden], .tile-group a.tile[hidden] { display: none; }
+.tile-group-title {
+  margin: 0 0 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border);
+  font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.tile-group .tiles { margin-top: 0; }
+.tile-search { margin: 0.5rem 0 0.25rem; }
+.tile-search input[type="search"] { width: 100%; max-width: 360px; }
+.tile-none { margin: 0.5rem 0; }

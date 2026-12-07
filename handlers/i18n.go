@@ -97,6 +97,11 @@ var bangla = map[string]string{
     "Message": "বার্তা", "Subject line": "বিষয়", "From": "প্রেরক", "To": "প্রাপক", "Search": "খুঁজুন",
     "Students and teachers": "শিক্ষার্থী ও শিক্ষক", "Class timetable": "ক্লাস রুটিন", "Sent messages": "পাঠানো বার্তা",
     "Report card remarks": "রিপোর্ট কার্ডের মন্তব্য", "Online payment": "অনলাইন পেমেন্ট", "Pay online ": "অনলাইনে পরিশোধ",
+
+    // dashboard groups
+    "People": "ব্যক্তি ও অ্যাকাউন্ট", "Classes and timetable": "শ্রেণি ও রুটিন", "Attendance and exams": "উপস্থিতি ও পরীক্ষা",
+    "Fees and payments": "ফি ও পেমেন্ট", "Communication": "যোগাযোগ", "School and system": "স্কুল ও সিস্টেম",
+    "Find a page...": "পেজ খুঁজুন...", "No page matches.": "কোনো পেজ মেলেনি।",
 }
 
 // banglaJSON is the dictionary as JSON, for the small script that translates the headings,

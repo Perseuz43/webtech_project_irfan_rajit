@@ -454,6 +454,53 @@
     });
   }
 
+  /* ---------- dashboard: "Find a page" box over the grouped tiles ---------- */
+
+  function setupTileSearch() {
+    var groups = document.querySelectorAll(".tile-group");
+    if (!groups.length) return;
+    var first = groups[0];
+
+    var wrap = document.createElement("div");
+    wrap.className = "tile-search";
+    var input = document.createElement("input");
+    input.type = "search";
+    input.placeholder = "Find a page...";
+    input.setAttribute("aria-label", "Find a page");
+    input.autocomplete = "off";
+    wrap.appendChild(input);
+    var none = document.createElement("p");
+    none.className = "muted tile-none";
+    none.hidden = true;
+    none.textContent = "No page matches.";
+    wrap.appendChild(none);
+    first.parentNode.insertBefore(wrap, first);
+
+    function filter() {
+      var q = input.value.trim().toLowerCase();
+      var shown = 0;
+      Array.prototype.forEach.call(groups, function (g) {
+        var any = 0;
+        Array.prototype.forEach.call(g.querySelectorAll("a.tile"), function (t) {
+          var match = q === "" || t.textContent.toLowerCase().indexOf(q) !== -1;
+          t.hidden = !match;
+          if (match) any++;
+        });
+        g.hidden = any === 0;
+        shown += any;
+      });
+      none.hidden = shown !== 0;
+    }
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { input.value = ""; filter(); }
+      if (e.key === "Enter") {                       // Enter opens the first page that matches
+        var t = document.querySelector(".tile-group:not([hidden]) a.tile:not([hidden])");
+        if (t) { e.preventDefault(); window.location.href = t.getAttribute("href"); }
+      }
+    });
+  }
+
   /* ---------- go ---------- */
 
   setupNav();
@@ -465,5 +512,6 @@
   setupPasswordStrength();
   setupSubmitFeedback();
   setupCopyButtons();
+  setupTileSearch();
   setupTranslation();
 })();
